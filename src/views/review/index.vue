@@ -21,116 +21,122 @@
       />
     </div>
 
-    <div class="review-content p-4" v-if="currentWord">
-      <div class="word-card-container">
-        <div class="word-card" @click="showMeaning = !showMeaning">
-          <div class="word-section">
-            <div class="word" v-if="!showMeaning">{{ currentWord.word }}</div>
-            <div class="meaning" v-else>{{ currentWord.meaning }}</div>
-            <div class="phonetic" v-if="!showMeaning">{{ currentWord.phonetic }}</div>
-            <div class="audio-btn" v-if="!showMeaning" @click.stop="playAudio">
-              🔊
-            </div>
+    <template v-if="isCompleted">
+      <div class="completion-screen">
+        <div class="completion-icon">🎉</div>
+        <h2 class="completion-title">复习完成！</h2>
+        <div class="completion-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ stats.reviewed }}</div>
+            <div class="stat-label">复习单词</div>
           </div>
-          
-          <div class="meaning-section" :class="{ visible: showMeaning }">
-            <div class="meaning" v-if="!showMeaning">{{ currentWord.meaning }}</div>
-            <div class="word" v-else>{{ currentWord.word }}</div>
-            <div class="phonetic" v-else>{{ currentWord.phonetic }}</div>
-            <div class="example mt-4" v-if="currentWord.example">
-              <div class="example-text">"{{ currentWord.example }}"</div>
-              <div class="example-translation text-secondary mt-2">
-                {{ currentWord.exampleTranslation }}
+          <div class="stat-item">
+            <div class="stat-value">{{ stats.mastered }}</div>
+            <div class="stat-label">已掌握</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ stats.forgot }}</div>
+            <div class="stat-label">忘记</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value text-primary">+{{ stats.exp }}</div>
+            <div class="stat-label">经验值</div>
+          </div>
+        </div>
+        <div class="completion-actions">
+          <el-button type="primary" size="large" @click="continueReview">
+            继续复习
+          </el-button>
+          <el-button size="large" @click="goBack">
+            返回首页
+          </el-button>
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="currentWord">
+      <div class="review-content p-4">
+        <div class="word-card-container">
+          <div class="word-card" @click="showMeaning = !showMeaning">
+            <div class="word-section">
+              <div class="word" v-if="!showMeaning">{{ currentWord.word }}</div>
+              <div class="meaning" v-else>{{ currentWord.meaning }}</div>
+              <div class="phonetic" v-if="!showMeaning">{{ currentWord.phonetic }}</div>
+              <div class="audio-btn" v-if="!showMeaning" @click.stop="playAudio">
+                🔊
               </div>
             </div>
+            
+            <div class="meaning-section" :class="{ visible: showMeaning }">
+              <div class="meaning" v-if="!showMeaning">{{ currentWord.meaning }}</div>
+              <div class="word" v-else>{{ currentWord.word }}</div>
+              <div class="phonetic" v-else>{{ currentWord.phonetic }}</div>
+              <div class="example mt-4" v-if="currentWord.example">
+                <div class="example-text">"{{ currentWord.example }}"</div>
+                <div class="example-translation text-secondary mt-2">
+                  {{ currentWord.exampleTranslation }}
+                </div>
+              </div>
+            </div>
+            
+            <div class="hint" v-if="!showMeaning">
+              点击卡片查看释义
+            </div>
           </div>
-          
-          <div class="hint" v-if="!showMeaning">
-            点击卡片查看释义
-          </div>
         </div>
-      </div>
 
-      <div class="ebbinghaus-info mt-4 text-center">
-        <span class="text-secondary">艾宾浩斯等级: </span>
-        <span class="text-primary font-bold">{{ currentWord.ebbinghausLevel + 1 }}</span>
-        <span class="text-secondary"> / {{ EBBINGHAUS_INTERVALS.length }}</span>
-      </div>
+        <div class="ebbinghaus-info mt-4 text-center">
+          <span class="text-secondary">艾宾浩斯等级: </span>
+          <span class="text-primary font-bold">{{ currentWord.ebbinghausLevel + 1 }}</span>
+          <span class="text-secondary"> / {{ EBBINGHAUS_INTERVALS.length }}</span>
+        </div>
 
-      <div class="action-buttons mt-6">
-        <el-button 
-          type="danger" 
-          size="large"
-          class="action-btn"
-          @click="handleAnswer(false)"
-        >
-          忘记了
-        </el-button>
-        <el-button 
-          type="warning" 
-          size="large"
-          class="action-btn"
-          @click="handleAnswer(true, false)"
-        >
-          有点印象
-        </el-button>
-        <el-button 
-          type="success" 
-          size="large"
-          class="action-btn"
-          @click="handleAnswer(true, true)"
-        >
-          完全掌握
-        </el-button>
+        <div class="action-buttons mt-6">
+          <el-button 
+            type="danger" 
+            size="large"
+            class="action-btn"
+            @click="handleAnswer(false)"
+          >
+            忘记了
+          </el-button>
+          <el-button 
+            type="warning" 
+            size="large"
+            class="action-btn"
+            @click="handleAnswer(true, false)"
+          >
+            有点印象
+          </el-button>
+          <el-button 
+            type="success" 
+            size="large"
+            class="action-btn"
+            @click="handleAnswer(true, true)"
+          >
+            完全掌握
+          </el-button>
+        </div>
       </div>
-    </div>
+    </template>
 
-    <div class="completion-screen" v-else-if="wordsToReview.length === 0 && !isCompleted">
-      <div class="completion-icon">📚</div>
-      <h2 class="completion-title">今日没有需要复习的单词</h2>
-      <p class="completion-desc text-secondary mb-6">
-        继续学习新单词或练习已学单词吧！
-      </p>
-      <div class="completion-actions">
-        <el-button type="primary" size="large" @click="goToLearn">
-          学习新单词
-        </el-button>
-        <el-button size="large" @click="goToPractice">
-          练习模式
-        </el-button>
-      </div>
-    </div>
-
-    <div class="completion-screen" v-else-if="isCompleted">
-      <div class="completion-icon">🎉</div>
-      <h2 class="completion-title">复习完成！</h2>
-      <div class="completion-stats">
-        <div class="stat-item">
-          <div class="stat-value">{{ stats.reviewed }}</div>
-          <div class="stat-label">复习单词</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value">{{ stats.mastered }}</div>
-          <div class="stat-label">已掌握</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value">{{ stats.forgot }}</div>
-          <div class="stat-label">忘记</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value text-primary">+{{ stats.exp }}</div>
-          <div class="stat-label">经验值</div>
+    <template v-else>
+      <div class="completion-screen">
+        <div class="completion-icon">📚</div>
+        <h2 class="completion-title">今日没有需要复习的单词</h2>
+        <p class="completion-desc text-secondary mb-6">
+          继续学习新单词或练习已学单词吧！
+        </p>
+        <div class="completion-actions">
+          <el-button type="primary" size="large" @click="goToLearn">
+            学习新单词
+          </el-button>
+          <el-button size="large" @click="goToPractice">
+            练习模式
+          </el-button>
         </div>
       </div>
-      <div class="completion-actions">
-        <el-button type="primary" size="large" @click="continueReview">
-          继续复习
-        </el-button>
-        <el-button size="large" @click="goBack">
-          返回首页
-        </el-button>
-      </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -296,6 +302,10 @@ function continueReview() {
   position: relative;
   min-height: 320px;
   cursor: pointer;
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
 .word-section {
@@ -306,21 +316,40 @@ function continueReview() {
 .word {
   font-size: 42px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: #303133;
   margin-bottom: 16px;
 }
 
 .meaning {
   font-size: 26px;
-  color: var(--text-primary);
+  color: #303133;
   line-height: 1.6;
   margin-bottom: 16px;
 }
 
 .phonetic {
   font-size: 18px;
-  color: var(--text-secondary);
+  color: #909399;
   margin-bottom: 20px;
+}
+
+.audio-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #409eff, #667eea);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  cursor: pointer;
+  font-size: 20px;
+  transition: all 0.3s ease;
+}
+
+.audio-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 15px rgba(64, 158, 255, 0.4);
 }
 
 .meaning-section {
@@ -344,7 +373,7 @@ function continueReview() {
 
 .example-text {
   font-style: italic;
-  color: var(--text-regular);
+  color: #606266;
   font-size: 14px;
 }
 
@@ -358,7 +387,7 @@ function continueReview() {
   left: 0;
   right: 0;
   text-align: center;
-  color: var(--text-secondary);
+  color: #909399;
   font-size: 14px;
 }
 
@@ -387,7 +416,7 @@ function continueReview() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 80vh;
+  min-height: 70vh;
   padding: 40px 20px;
 }
 
@@ -399,7 +428,7 @@ function continueReview() {
 .completion-title {
   font-size: 28px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: #303133;
   margin-bottom: 12px;
 }
 
@@ -418,7 +447,7 @@ function continueReview() {
 .stat-item {
   text-align: center;
   padding: 20px;
-  background: var(--white);
+  background: white;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
@@ -426,13 +455,13 @@ function continueReview() {
 .stat-value {
   font-size: 32px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: #303133;
   margin-bottom: 4px;
 }
 
 .stat-label {
   font-size: 14px;
-  color: var(--text-secondary);
+  color: #909399;
 }
 
 .completion-actions {
