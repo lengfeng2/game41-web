@@ -28,6 +28,9 @@
             <div class="word" v-if="!showMeaning">{{ currentWord.word }}</div>
             <div class="meaning" v-else>{{ currentWord.meaning }}</div>
             <div class="phonetic" v-if="!showMeaning">{{ currentWord.phonetic }}</div>
+            <div class="audio-btn" v-if="!showMeaning" @click.stop="playAudio">
+              🔊
+            </div>
           </div>
           
           <div class="meaning-section" :class="{ visible: showMeaning }">
@@ -141,6 +144,7 @@ import { useStatsStore } from '@/stores/stats'
 import { useWrongBookStore } from '@/stores/wrongBook'
 import { getExpForAction } from '@/utils/level'
 import { EBBINGHAUS_INTERVALS } from '@/utils/ebbinghaus'
+import { speakWord } from '@/utils/speech'
 
 const router = useRouter()
 const wordsStore = useWordsStore()
@@ -177,6 +181,12 @@ onMounted(() => {
 
 function goBack() {
   router.push('/home')
+}
+
+function playAudio() {
+  if (currentWord.value) {
+    speakWord(currentWord.value.word)
+  }
 }
 
 function goToLearn() {

@@ -222,6 +222,7 @@ import { useStatsStore } from '@/stores/stats'
 import { useWrongBookStore } from '@/stores/wrongBook'
 import { generateQuestionSet } from '@/utils/questionGenerator'
 import { getExpForAction } from '@/utils/level'
+import { speakWord } from '@/utils/speech'
 import type { Question, QuestionType, Word } from '@/types'
 
 const router = useRouter()
@@ -317,7 +318,9 @@ function getQuestionType(type: QuestionType) {
 }
 
 function playAudio() {
-  ElMessage.info('音频播放功能开发中...')
+  if (currentQuestion.value) {
+    speakWord(currentQuestion.value.word.word)
+  }
 }
 
 function selectOption(option: string) {

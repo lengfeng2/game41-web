@@ -36,7 +36,7 @@
               @click="showBadgeDetail(badge)"
             >
               <div class="badge-icon-wrapper">
-                <div class="badge-icon" :class="{ locked: !badge.unlocked }>
+                <div class="badge-icon" :class="{ locked: !badge.unlocked }">
                   {{ badge.icon }}
                 </div>
               </div>

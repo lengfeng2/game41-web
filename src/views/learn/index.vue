@@ -110,6 +110,7 @@ import { useUserStore } from '@/stores/user'
 import { useStatsStore } from '@/stores/stats'
 import { useWrongBookStore } from '@/stores/wrongBook'
 import { getExpForAction } from '@/utils/level'
+import { speakWord } from '@/utils/speech'
 import type { Word } from '@/types'
 
 const router = useRouter()
@@ -158,7 +159,9 @@ function goBack() {
 }
 
 function playAudio() {
-  ElMessage.info('音频播放功能开发中...')
+  if (currentWord.value) {
+    speakWord(currentWord.value.word)
+  }
 }
 
 function handleAnswer(correct: boolean) {
